@@ -14,9 +14,12 @@ service cloud.firestore {
         && request.auth.token.email_verified == true
         && myEmail().matches('^[A-Za-z0-9._%+-]+@woxsen[.]edu[.]in$');
     }
-    // Staff = there is a document  staff/<email>  (added by you in the Firebase console)
+    // Staff = email in this list (keep it the same as staffEmails in config.js),
+    //         or a document  staff/<email>  added in the Firebase console.
     function isStaff() {
-      return isWoxsen() && exists(/databases/$(database)/documents/staff/$(myEmail()));
+      return isWoxsen()
+        && (myEmail().lower() in ['veeresh.biradar@woxsen.edu.in', 'harsha.vardhan@woxsen.edu.in']
+            || exists(/databases/$(database)/documents/staff/$(myEmail())));
     }
 
     match /staff/{staffEmail} {

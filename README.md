@@ -57,18 +57,23 @@ For the real Woxsen-only login, follow the full setup below (Steps 2–4). Demo 
 5. Open the **Rules** tab → delete everything → paste the whole of `firestore.rules` → **Publish**.
 
 ### Step 3 — Connect the website to Firebase
-1. In Firebase: **⚙ Project settings → General → Your apps → Web (`</>`)** → nickname `smartinfra-web` → **Register app** (leave Hosting unticked).
-2. You'll see a `firebaseConfig = { apiKey: ..., authDomain: ..., ... }` block.
-3. On GitHub, open **`config.js`** → click the **pencil (Edit)** → replace the values inside `firebase: { ... }` with yours → **Commit changes**.
+This project is already connected to the Firebase project **SMARTINFRA** (`smartinfra-990ca`) — every value is filled in except the API key:
+1. In Firebase: **⚙ Project settings → General** → copy the **Web API Key**.
+2. On GitHub, open **`config.js`** → click the **pencil (Edit)** → replace `PASTE_API_KEY_HERE` with the key (keep the quotes) → **Commit changes**.
+3. Wait about a minute and reload the site. The "Demo mode" strip disappears and real sign-in is on.
+
+(For a different Firebase project: **Your apps → Web (`</>`)** → register an app and copy all the `firebaseConfig` values into `config.js`.)
 
 > These keys are meant to be public. Security comes from the Firestore rules (only verified Woxsen emails get in).
 
 ### Step 4 — Choose who is maintenance staff
-Everyone who signs in is a **student** by default. To make someone **staff**:
-1. **Firestore Database → Data → Start collection** → Collection ID: `staff` → **Next**.
-2. Document ID: their email in **lowercase**, e.g. `akshay.k@woxsen.edu.in`.
-3. Add a field: `role` = `maintenance` → **Save**.
-4. To add more staff, click **Add document** inside `staff`.
+Everyone who signs in is a **student** by default. Staff are listed in two places. Keep the two lists the same:
+1. **`config.js`** → `staffEmails` (edit on GitHub → **Commit changes**).
+2. **`firestore.rules`** → the list inside `isStaff()` → paste the file into **Firestore → Rules** again → **Publish**.
+
+Staff right now: **Prof. Veeresh Biradar** (`veeresh.biradar@woxsen.edu.in`) and **Harsha Vardhan** (`harsha.vardhan@woxsen.edu.in`). Use lowercase emails.
+
+(Another way: in **Firestore Database → Data**, add a document `staff/<their email>` with a field `role` = `maintenance`.)
 
 Staff see the Maintenance portal and can tap **Switch to student view** to report issues themselves.
 
@@ -98,7 +103,7 @@ Open **`https://YOUR-GITHUB-USERNAME.github.io/smartinfra/qr.html`** from the li
 |---|---|
 | No verification email | Check Spam/Junk. University mail filters may hold mail from `noreply@...firebaseapp.com`. Tap **Resend email**. |
 | "This website address isn't approved in Firebase" | Step 2.3 — add `YOUR-USERNAME.github.io` to Authorized domains. |
-| "The database refused access" | Publish the rules (Step 2.5), and make sure the email is verified. For staff, check the document ID in `staff` exactly matches the email. |
+| "The database refused access" | Publish the rules (Step 2.5), and make sure the email is verified. For staff, check the email is in both staff lists (`config.js` and `firestore.rules`) and that the rules were published again. |
 | "Firebase isn't connected yet" | Fill in `config.js` (Step 3). |
 | A change doesn't show | GitHub Pages takes 1–2 minutes. Refresh the page. |
 | "Scan QR" inside the app shows a message | In-page scanning works in Chrome on Android. On iPhone and other browsers, scan the sticker with the **camera app**, which opens the site with the room filled in. |

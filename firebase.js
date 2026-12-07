@@ -65,8 +65,11 @@ async function r_google() {
 async function r_logout() { if (auth) await A.signOut(auth); }
 
 // ---------- roles ----------
-// A person is maintenance staff if Firestore has a document staff/<their email>.
+// A person is maintenance staff if their email is in staffEmails (config.js)
+// or Firestore has a document staff/<their email>.
+const inStaffList = (email) => (CFG.staffEmails || []).some((s) => String(s).toLowerCase() === String(email || "").toLowerCase());
 async function r_isStaff(email) {
+  if (inStaffList(email)) return true;
   await init();
   const s = await F.getDoc(F.doc(db, "staff", email));
   return s.exists();

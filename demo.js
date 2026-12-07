@@ -1,5 +1,6 @@
 // SMARTINFRA demo mode — used automatically until Firebase is connected in config.js.
 // No real emails are sent; data stays on each device. You should not need to edit this file.
+import CFG from "./config.js";
 const K = "smartinfra-demo-v1";
 let mem = null;
 const HR = 36e5;
@@ -27,8 +28,9 @@ const save = (d) => { mem = d; try { localStorage.setItem(K, JSON.stringify(d));
 try { window.addEventListener("storage", (e) => { if (e.key === K) emit(); }); } catch (e) { }
 export const configured = true;
 let authCb = null;
-const isStaffEmail = (e) => /^staff[^@]*@woxsen\.edu\.in$/.test(e);
-const cur = () => { const d = load(), s = d.session; if (!s || !d.users[s]) return null; return { email: s, name: isStaffEmail(s) ? "Ramesh Naidu" : "", verified: d.users[s].verified }; };
+const isStaffEmail = (e) => /^staff[^@]*@woxsen\.edu\.in$/.test(e)
+  || (CFG.staffEmails || []).some((s) => String(s).toLowerCase() === String(e || "").toLowerCase());
+const cur = () => { const d = load(), s = d.session; if (!s || !d.users[s]) return null; return { email: s, name: /^staff[^@]*@woxsen\.edu\.in$/.test(s) ? "Ramesh Naidu" : "", verified: d.users[s].verified }; };
 const fireAuth = () => { if (authCb) setTimeout(() => authCb(cur()), 30); };
 const err = (code, message) => Object.assign(new Error(message || code), { code });
 export async function onUser(cb) { authCb = cb; setTimeout(() => cb(cur()), 60); return () => { }; }
