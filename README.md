@@ -1,7 +1,7 @@
 # SMARTINFRA — Campus Maintenance (ELP 3)
 
 **Report it. Assign it. Resolve it.**
-A student project at Woxsen University by Harsha Vardhan, Revan Sabbidi, Akshay and Mahith, guided by Dr. Veeresh Birdhar.
+A student project at Woxsen University by Harsha Vardhan, Revan Sabbidi, Akshay and Mahith, guided by Dr. Veeresh Biradar.
 
 What's new in ELP 3:
 
