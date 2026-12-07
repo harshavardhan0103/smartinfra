@@ -1,0 +1,62 @@
+rules_version = '2';
+
+// SMARTINFRA security rules.
+// Paste this whole file into Firebase console → Firestore Database → Rules → Publish.
+// Only signed-in users with a VERIFIED @woxsen.edu.in email can read or write anything.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function myEmail() { return request.auth.token.email; }
+    function isWoxsen() {
+      return signedIn()
+        && request.auth.token.email_verified == true
+        && myEmail().matches('^[A-Za-z0-9._%+-]+@woxsen[.]edu[.]in$');
+    }
+    // Staff = there is a document  staff/<email>  (added by you in the Firebase console)
+    function isStaff() {
+      return isWoxsen() && exists(/databases/$(database)/documents/staff/$(myEmail()));
+    }
+
+    match /staff/{staffEmail} {
+      allow get: if isWoxsen() && staffEmail == myEmail();
+      allow list, write: if false;
+    }
+
+    // Complaint number counter (SI-1001, SI-1002, ...)
+    match /meta/counter {
+      allow read: if isWoxsen();
+      allow create: if isWoxsen() && request.resource.data.n == 1001;
+      allow update: if isWoxsen() && request.resource.data.n == resource.data.n + 1;
+    }
+
+    match /complaints/{id} {
+      // Students see only their own complaints; staff see all.
+      allow read: if isStaff() || (isWoxsen() && resource.data.reporterEmail == myEmail());
+      // Anyone from campus can report, only as themselves.
+      allow create: if isWoxsen()
+        && request.resource.data.reporterEmail == myEmail()
+        && request.resource.data.status == 'Assigned';
+      // Staff update work status. The reporter can only confirm or reopen a resolved job.
+      allow update: if isStaff()
+        || (isWoxsen()
+            && resource.data.reporterEmail == myEmail()
+            && resource.data.status == 'Resolved'
+            && request.resource.data.status in ['Closed', 'Assigned']
+            && request.resource.data.diff(resource.data).affectedKeys()
+                 .hasOnly(['status', 'rating', 'comment', 'ev', 'resolvedAt', 'closedAt']));
+      allow delete: if false;
+    }
+
+    // Notifications: "to" is a person's email, or "staff" for the maintenance team.
+    match /notes/{id} {
+      allow read: if isWoxsen() && (resource.data.to == myEmail() || (resource.data.to == 'staff' && isStaff()));
+      allow create: if isWoxsen();
+      allow update: if isWoxsen()
+        && (resource.data.to == myEmail() || (resource.data.to == 'staff' && isStaff()))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+      allow delete: if false;
+    }
+  }
+}
