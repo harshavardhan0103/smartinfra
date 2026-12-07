@@ -10,7 +10,7 @@ export default {
   //    Copy it from: Firebase console → ⚙ Project settings → General → "Web API Key",
   //    then replace PASTE_API_KEY_HERE with it (keep the quotes) and click "Commit changes".
   firebase: {
-    apiKey: "PASTE_API_KEY_HERE",
+    apiKey: "AIzaSyDRQVY_vpSgs33e9cffEV-WQy7Ifmoxzcc",
     authDomain: "smartinfra-990ca.firebaseapp.com",
     projectId: "smartinfra-990ca",
     storageBucket: "smartinfra-990ca.firebasestorage.app",
