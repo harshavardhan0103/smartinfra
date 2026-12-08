@@ -578,8 +578,8 @@ if (FB.demo) {
 }
 $("#domainHint").textContent = "@" + DOMAIN;
 pending = parsePending();
-if (pending) msg("#qrHint", ic("pin") + "<span>You scanned the sticker for <b>" + esc([pending.b, pending.f, pending.r].filter(Boolean).join(" · ")) + "</b>. Sign in to report a problem there.</span>");
-setMode("in");
+if (pending) msg("#qrHint", ic("pin") + "<span>You scanned the sticker for <b>" + esc([pending.b, pending.f, pending.r].filter(Boolean).join(" · ")) + "</b>. Create an account with your Woxsen email to report a problem there (already have one? tap Sign in).</span>");
+setMode(pending ? "up" : "in");
 if (!FB.configured) { $("#setupCard").classList.remove("hide"); showLogin(); }
 else {
   const bootTimer = setTimeout(() => { if (!$("#boot").classList.contains("hide")) showLogin(); }, 6000);
