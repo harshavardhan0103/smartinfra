@@ -5,7 +5,7 @@ A student project at Woxsen University by Harsha Vardhan, Revan Sabbidi, Akshay 
 
 What's new in ELP 3:
 
-- **Campus-only sign-in.** Only verified `@woxsen.edu.in` emails can get in. Everyone else is blocked by the database rules, not just by the page.
+- **Campus-only sign-in.** Only `@woxsen.edu.in` emails can get in (sign-in is instant, no verification email). Everyone else is blocked by the database rules, not just by the page.
 - **Shared live database.** A complaint reported on a phone appears instantly on the maintenance staff's screen.
 - **Real QR stickers.** Scanning a room sticker opens SMARTINFRA with the building, floor and room filled in.
 
@@ -64,7 +64,7 @@ This project is already connected to the Firebase project **SMARTINFRA** (`smart
 
 (For a different Firebase project: **Your apps → Web (`</>`)** → register an app and copy all the `firebaseConfig` values into `config.js`.)
 
-> These keys are meant to be public. Security comes from the Firestore rules (only verified Woxsen emails get in).
+> These keys are meant to be public. Security comes from the Firestore rules (only Woxsen emails get in).
 
 ### Step 4 — Choose who is maintenance staff
 Everyone who signs in is a **student** by default. Staff are listed in two places. Keep the two lists the same:
@@ -84,7 +84,7 @@ Open **`https://YOUR-GITHUB-USERNAME.github.io/smartinfra/qr.html`** from the li
 
 ### Step 6 — Try it
 1. Open the site on your phone → **Create account** with your Woxsen email and a password.
-2. Open the verification email (check **Spam**) → tap the link → come back → **I've verified — continue**.
+2. You're signed in straight away. No verification email is needed.
 3. Scan a sticker with the phone camera → report a problem.
 4. On a laptop, sign in with a **staff** email → the complaint is already on the **Task board**.
 
@@ -101,9 +101,8 @@ Open **`https://YOUR-GITHUB-USERNAME.github.io/smartinfra/qr.html`** from the li
 ## Troubleshooting
 | Problem | Fix |
 |---|---|
-| No verification email | Check Spam/Junk. University mail filters may hold mail from `noreply@...firebaseapp.com`. Tap **Resend email**. |
 | "This website address isn't approved in Firebase" | Step 2.3 — add `YOUR-USERNAME.github.io` to Authorized domains. |
-| "The database refused access" | Publish the rules (Step 2.5), and make sure the email is verified. For staff, check the email is in both staff lists (`config.js` and `firestore.rules`) and that the rules were published again. |
+| "The database refused access" | Publish the rules (Step 2.5) and sign in with a Woxsen email. For staff, check the email is in both staff lists (`config.js` and `firestore.rules`) and that the rules were published again. |
 | "Firebase isn't connected yet" | Fill in `config.js` (Step 3). |
 | A change doesn't show | GitHub Pages takes 1–2 minutes. Refresh the page. |
 | "Scan QR" inside the app shows a message | In-page scanning works in Chrome on Android. On iPhone and other browsers, scan the sticker with the **camera app**, which opens the site with the room filled in. |

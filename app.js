@@ -71,7 +71,7 @@ const ERR = {
   "auth/popup-closed-by-user": "Google sign-in was closed before it finished.", "auth/cancelled-popup-request": "Google sign-in was cancelled.", "auth/popup-blocked": "Your browser blocked the Google pop-up. Allow pop-ups and try again.",
   "auth/unauthorized-domain": "This website address isn’t approved in Firebase yet (Authentication → Settings → Authorized domains).",
   "auth/operation-not-allowed": "This sign-in method is turned off in Firebase (Authentication → Sign-in method).", "auth/quota-exceeded": "Firebase’s daily email limit was reached. Try again later.",
-  "permission-denied": "The database refused access. Check that your email is verified and the Firestore rules are published.", "unavailable": "Can’t reach the database right now. Check your internet.",
+  "permission-denied": "The database refused access. Sign in with your Woxsen email and check that the Firestore rules are published.", "unavailable": "Can’t reach the database right now. Check your internet.",
   "app/not-configured": "Firebase isn’t connected yet — fill in config.js (see the setup guide)."
 };
 const friendly = (e) => (e && ERR[e.code]) || (e && e.message && !/^Firebase:/.test(e.message) ? e.message : "") || "Something went wrong. Please try again.";
@@ -124,7 +124,7 @@ function setMode(m) {
   amode = m;
   $("#segIn").setAttribute("aria-pressed", m === "in"); $("#segUp").setAttribute("aria-pressed", m === "up");
   $("#aTitle").textContent = m === "in" ? "Welcome back" : "Create your account";
-  $("#aSub").textContent = m === "in" ? "Sign in with your Woxsen email to report and track campus maintenance." : "Use your Woxsen email. We’ll send a link to verify it’s really you.";
+  $("#aSub").textContent = m === "in" ? "Sign in with your Woxsen email to report and track campus maintenance." : "Use your Woxsen email and choose a password.";
   $("#lbtnT").textContent = m === "in" ? "Sign in" : "Create account";
   $("#lpw").setAttribute("autocomplete", m === "in" ? "current-password" : "new-password");
   $("#lpw").placeholder = m === "in" ? "Enter your password" : "At least 6 characters";
@@ -147,7 +147,6 @@ $("#lpw").addEventListener("keyup", (e) => { $("#caps").classList.toggle("hide",
 async function handleUser(u) {
   if (!u) { teardown(); me = null; showLogin(); return; }
   if (!allowed(u.email)) { await FB.logout(); showLogin(); lerr("Only @" + DOMAIN + " accounts can use SMARTINFRA. " + u.email + " is not allowed."); return; }
-  if (!u.verified) { showVerify(u.email); return; }
   await enter(u);
 }
 async function enter(u) {
@@ -424,6 +423,7 @@ async function submit() {
 function wNext() {
   const e = (m) => { const x = $("#werr"); x.innerHTML = ic("alert") + "<span>" + m + "</span>"; x.classList.remove("hide"); };
   if (W.step === 1) { if (!W.cat) return e("Choose a category for the problem."); if (W.title.trim().length < 3) return e("Add a short title, or pick one of the suggestions."); }
+  if (W.step === 1 && W.viaQr && W.b && W.f) { if (!W.r.trim()) W.r = "Common area"; W.step = 3; renderView(); window.scrollTo(0, 0); return; }
   if (W.step === 2 && W.b && W.f && !W.r.trim()) return e("Type the room or area — for example, Room G04.");
   if (W.step === 2 && (!W.b || !W.f || !W.r.trim())) return e("Scan the room QR or choose the building, floor and room.");
   if (W.step === 3 && W.desc.trim().length < 10) return e("Describe the problem in a sentence or two (at least 10 characters).");
@@ -496,7 +496,7 @@ function openAbout() {
   openLayer('<div class="ov" data-x="closeL"></div><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="aT"><div class="mh"><div><div class="dsub">Woxsen University · Student project · SDG 9</div><h2 id="aT">SMARTINFRA — Infrastructure Complaint &amp; Maintenance System</h2></div><button class="ib" data-x="closeL" aria-label="Close">' + ic("x") + '</button></div><div class="mb">'
     + '<p class="mtext">Broken fans, leaking taps and Wi-Fi dead zones are easy to notice but hard to report and follow up. SMARTINFRA gives everyone on campus one place to report a problem, routes it to the right team, and tracks it until the person who reported it confirms the fix.</p>'
     + '<h4 class="sh">How it works</h4><ol class="how">' + [["Report", "Open SMARTINFRA or scan the room sticker"], ["Capture", "Add a photo and a short description"], ["Locate", "The QR sticker fills in the exact room"], ["Assign", "Sent to the right department"], ["Fix", "Staff update the status live"], ["Verify", "The reporter confirms and rates the fix"]].map((s, i) => '<li><span class="n">' + (i + 1) + "</span><span><b>" + s[0] + "</b>" + s[1] + "</span></li>").join("") + "</ol>"
-    + '<h4 class="sh">Project stages</h4><div class="road"><div class="on"><b>ELP 1 · Idea</b>Problem, workflow and QR concept</div><div class="on"><b>ELP 2 · Prototype</b>Student and maintenance portals</div><div class="on"><b>ELP 3 · Launch</b>Campus-only verified sign-in, shared live database, real QR stickers</div></div>'
+    + '<h4 class="sh">Project stages</h4><div class="road"><div class="on"><b>ELP 1 · Idea</b>Problem, workflow and QR concept</div><div class="on"><b>ELP 2 · Prototype</b>Student and maintenance portals</div><div class="on"><b>ELP 3 · Launch</b>Campus-only sign-in, shared live database, real QR stickers</div></div>'
     + '<h4 class="sh">Team</h4><p class="team">Harsha Vardhan · Revan Sabbidi · Akshay · Mahith<span>Guided by Dr. Veeresh Birdhar</span></p></div></div>');
 }
 

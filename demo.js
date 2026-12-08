@@ -34,7 +34,7 @@ const cur = () => { const d = load(), s = d.session; if (!s || !d.users[s]) retu
 const fireAuth = () => { if (authCb) setTimeout(() => authCb(cur()), 30); };
 const err = (code, message) => Object.assign(new Error(message || code), { code });
 export async function onUser(cb) { authCb = cb; setTimeout(() => cb(cur()), 60); return () => { }; }
-export async function signUp(email, pw) { const d = load(); if (d.users[email]) throw err("auth/email-already-in-use"); d.users[email] = { pw, verified: false }; d.session = email; save(d); fireAuth(); return cur(); }
+export async function signUp(email, pw) { const d = load(); if (d.users[email]) throw err("auth/email-already-in-use"); d.users[email] = { pw, verified: true }; d.session = email; save(d); fireAuth(); return cur(); }
 export async function signIn(email, pw) { const d = load(); const u = d.users[email]; if (!u) throw err("auth/user-not-found"); if (u.pw !== pw) throw err("auth/invalid-credential"); d.session = email; save(d); fireAuth(); return cur(); }
 export async function resendVerification() { }
 export async function refreshUser() { const d = load(); if (d.session && d.users[d.session]) { d.users[d.session].verified = true; save(d); } return cur(); }

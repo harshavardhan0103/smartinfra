@@ -42,7 +42,6 @@ async function r_onUser(cb) { await init(); return A.onAuthStateChanged(auth, (u
 async function r_signUp(email, password) {
   await init();
   const c = await A.createUserWithEmailAndPassword(auth, email, password);
-  await sendVerify(c.user);
   return toUser(c.user);
 }
 async function r_signIn(email, password) { await init(); const c = await A.signInWithEmailAndPassword(auth, email, password); return toUser(c.user); }

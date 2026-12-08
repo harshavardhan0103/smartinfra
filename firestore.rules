@@ -2,7 +2,7 @@ rules_version = '2';
 
 // SMARTINFRA security rules.
 // Paste this whole file into Firebase console → Firestore Database → Rules → Publish.
-// Only signed-in users with a VERIFIED @woxsen.edu.in email can read or write anything.
+// Only signed-in users with an @woxsen.edu.in email can read or write anything.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -11,7 +11,6 @@ service cloud.firestore {
     function myEmail() { return request.auth.token.email; }
     function isWoxsen() {
       return signedIn()
-        && request.auth.token.email_verified == true
         && myEmail().matches('^[A-Za-z0-9._%+-]+@woxsen[.]edu[.]in$');
     }
     // Staff = email in this list (keep it the same as staffEmails in config.js),
